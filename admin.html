@@ -3,30 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NovaVault Admin Panel</title>
+<title>NovaVault Owner Admin</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body{background:#080303;color:#f5f5f5;font-family:Inter,system-ui,sans-serif}
-.glass{background:rgba(22,10,10,.88);border:1px solid rgba(255,80,80,.18);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.card{transition:.25s}.card:hover{transform:translateY(-3px);border-color:rgba(239,68,68,.55)}
+:root{--red:#ef4444;--orange:#f97316}
+*{box-sizing:border-box}
+body{background:#050505;color:#f5f5f5;font-family:Inter,system-ui,sans-serif;background-image:radial-gradient(circle at 10% 0%,rgba(239,68,68,.12),transparent 30rem),radial-gradient(circle at 90% 10%,rgba(249,115,22,.09),transparent 28rem)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.15;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px}
+.glass{background:rgba(18,8,8,.78);border:1px solid rgba(255,80,80,.16);backdrop-filter:blur(22px);box-shadow:0 20px 70px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+.card{transition:.3s}.card:hover{transform:translateY(-5px);border-color:rgba(239,68,68,.55);box-shadow:0 20px 50px rgba(239,68,68,.08)}
+.btn{transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+@keyframes pulse{50%{opacity:.65;transform:scale(1.06)}}@keyframes float{50%{transform:translateY(-8px)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes slide{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.reveal{animation:slide .55s ease both}.pulse{animation:pulse 2.4s ease-in-out infinite}.float{animation:float 5s ease-in-out infinite}
 </style>
 </head>
 <body class="min-h-screen p-4 md:p-8">
-<div class="max-w-7xl mx-auto">
-<header class="glass rounded-3xl p-5 md:p-7 mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
-<div>
-<p class="text-red-400 text-xs font-black tracking-[.25em]">NOVAVAULT</p>
-<h1 class="text-3xl md:text-4xl font-black mt-2">Admin Approval Panel</h1>
-<p class="text-zinc-500 text-sm mt-2">Approve or reject customer payment requests.</p>
+
+<!-- OWNER LOCK: UI lock only. For real cross-device security use Firebase Auth + Firestore rules. -->
+<div id="ownerLock" class="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4">
+  <div class="glass rounded-3xl p-7 max-w-md w-full text-center">
+    <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-red-600 to-orange-500 flex items-center justify-center text-3xl float">🔐</div>
+    <p class="text-red-400 text-[10px] font-black tracking-[.3em] mt-6">NOVAVAULT OWNER ACCESS</p>
+    <h1 class="text-2xl font-black mt-2">Private Control Center</h1>
+    <p class="text-zinc-500 text-xs mt-2">Only the store owner should use this panel.</p>
+    <input id="ownerPin" type="password" placeholder="Enter owner PIN" class="w-full mt-6 p-4 rounded-2xl bg-black/40 border border-white/10 outline-none focus:border-red-500">
+    <button onclick="unlockOwner()" class="btn w-full mt-3 py-4 rounded-2xl bg-gradient-to-r from-red-600 to-orange-500 font-black text-xs">UNLOCK OWNER PANEL</button>
+    <p id="lockError" class="text-red-400 text-xs mt-3 hidden">Access denied.</p>
+  </div>
 </div>
-<button onclick="loadOrders()" class="px-4 py-3 rounded-xl bg-zinc-900 text-xs font-black">↻ REFRESH</button>
+
+<div id="app" class="max-w-7xl mx-auto hidden">
+<header class="glass rounded-3xl p-5 md:p-7 mb-6 flex flex-col lg:flex-row gap-5 justify-between items-center reveal">
+  <div>
+    <p class="text-red-400 text-xs font-black tracking-[.3em]">NOVAVAULT / OWNER</p>
+    <h1 class="text-3xl md:text-5xl font-black mt-2">Control Center</h1>
+    <p class="text-zinc-500 text-sm mt-2">Private owner dashboard for orders, payments and store operations.</p>
+  </div>
+  <div class="flex gap-2">
+    <button onclick="loadOrders()" class="btn px-4 py-3 rounded-xl bg-zinc-900 text-xs font-black">↻ REFRESH</button>
+    <button onclick="lockPanel()" class="btn px-4 py-3 rounded-xl bg-red-600 text-xs font-black">🔒 LOCK</button>
+  </div>
 </header>
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-<div class="glass rounded-2xl p-4"><p class="text-[10px] text-zinc-500 font-black">TOTAL</p><b id="total" class="text-2xl">0</b></div>
-<div class="glass rounded-2xl p-4"><p class="text-[10px] text-yellow-500 font-black">PENDING</p><b id="pending" class="text-2xl text-yellow-400">0</b></div>
-<div class="glass rounded-2xl p-4"><p class="text-[10px] text-emerald-500 font-black">APPROVED</p><b id="approved" class="text-2xl text-emerald-400">0</b></div>
-<div class="glass rounded-2xl p-4"><p class="text-[10px] text-red-500 font-black">REJECTED</p><b id="rejected" class="text-2xl text-red-400">0</b></div>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+  <div class="glass rounded-2xl p-4 card"><p class="text-[10px] text-zinc-500 font-black">ORDERS</p><b id="total" class="text-2xl">0</b></div>
+  <div class="glass rounded-2xl p-4 card"><p class="text-[10px] text-yellow-500 font-black">PENDING</p><b id="pending" class="text-2xl text-yellow-400">0</b></div>
+  <div class="glass rounded-2xl p-4 card"><p class="text-[10px] text-emerald-500 font-black">APPROVED</p><b id="approved" class="text-2xl text-emerald-400">0</b></div>
+  <div class="glass rounded-2xl p-4 card"><p class="text-[10px] text-red-500 font-black">REJECTED</p><b id="rejected" class="text-2xl text-red-400">0</b></div>
+  <div class="glass rounded-2xl p-4 card"><p class="text-[10px] text-orange-400 font-black">REVENUE</p><b id="revenue" class="text-xl text-orange-300">₹0</b></div>
+  <div class="glass rounded-2xl p-4 card"><p class="text-[10px] text-cyan-400 font-black">TODAY</p><b id="today" class="text-2xl text-cyan-300">0</b></div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-5 mb-6">
+  <div class="glass rounded-3xl p-5 lg:col-span-2">
+    <div class="flex justify-between items-center mb-4"><div><h2 class="font-black">📈 Sales Overview</h2><p class="text-xs text-zinc-500">Approved order revenue</p></div><span class="text-[10px] text-emerald-400 font-black">● LIVE</span></div>
+    <canvas id="salesChart" height="110"></canvas>
+  </div>
+  <div class="glass rounded-3xl p-5">
+    <h2 class="font-black">⚡ Quick Actions</h2>
+    <div class="grid grid-cols-2 gap-3 mt-4">
+      <button onclick="exportCSV()" class="btn p-4 rounded-2xl bg-zinc-900 text-xs font-black">📤 CSV EXPORT</button>
+      <button onclick="clearRejected()" class="btn p-4 rounded-2xl bg-zinc-900 text-xs font-black">🧹 CLEAR REJECTED</button>
+      <button onclick="showOwnerSettings()" class="btn p-4 rounded-2xl bg-zinc-900 text-xs font-black">⚙️ SETTINGS</button>
+      <button onclick="alert('Telegram alerts require a secure backend/bot connection.')" class="btn p-4 rounded-2xl bg-zinc-900 text-xs font-black">🤖 ALERTS</button>
+    </div>
+  </div>
 </div>
 
 <div class="flex gap-2 mb-5 overflow-auto">
@@ -40,101 +82,77 @@ body{background:#080303;color:#f5f5f5;font-family:Inter,system-ui,sans-serif}
 </div>
 
 <script>
-let orders=[];
-let activeFilter="all";
+/* CHANGE THIS PIN BEFORE DEPLOYING. This is a frontend lock, not production-grade authentication. */
+const OWNER_PIN="CHANGE_THIS_OWNER_PIN";
+let orders=[],activeFilter="all",chart;
 
-function money(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
-
-function loadOrders(){
-  try{orders=JSON.parse(localStorage.getItem("nv_orders")||"[]")}catch(e){orders=[]}
-  render();
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+function unlockOwner(){
+  if(document.getElementById("ownerPin").value===OWNER_PIN){
+    sessionStorage.setItem("nv_owner_unlocked","1");
+    document.getElementById("ownerLock").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    loadOrders();
+  }else document.getElementById("lockError").classList.remove("hidden");
 }
-
-function save(){localStorage.setItem("nv_orders",JSON.stringify(orders));}
-
+function lockPanel(){sessionStorage.removeItem("nv_owner_unlocked");location.reload()}
+function loadOrders(){try{orders=JSON.parse(localStorage.getItem("nv_orders")||"[]")}catch(e){orders=[]}render();updateChart()}
+function save(){localStorage.setItem("nv_orders",JSON.stringify(orders))}
 function approve(id){
-  const o=orders.find(x=>x.id===id);
-  if(!o)return;
-  o.status="approved";
-  o.updatedAt=new Date().toLocaleString("en-IN");
-  o.message="YOUR CARD SENT IN YOUR MAIL WITHIN 2 MINUTES";
-  save();
-  render();
-  alert("YOUR CARD SENT IN YOUR MAIL WITHIN 2 MINUTES");
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  o.status="approved";o.updatedAt=new Date().toLocaleString("en-IN");o.message="PAYMENT APPROVED";
+  save();render();updateChart();alert("Payment approved");
 }
-
 function reject(id){
-  const o=orders.find(x=>x.id===id);
-  if(!o)return;
-  o.status="rejected";
-  o.updatedAt=new Date().toLocaleString("en-IN");
-  o.message="REJECTED";
-  save();
-  render();
-  alert("REJECTED");
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  const reason=prompt("Reject reason:","Payment could not be verified");
+  o.status="rejected";o.updatedAt=new Date().toLocaleString("en-IN");o.message=reason||"REJECTED";
+  save();render();updateChart();
 }
-
 function render(){
-  const pending=orders.filter(o=>o.status==="processing").length;
-  const approved=orders.filter(o=>o.status==="approved").length;
-  const rejected=orders.filter(o=>o.status==="rejected").length;
-  document.getElementById("total").textContent=orders.length;
-  document.getElementById("pending").textContent=pending;
-  document.getElementById("approved").textContent=approved;
-  document.getElementById("rejected").textContent=rejected;
-
-  const list=activeFilter==="all"?orders:orders.filter(o=>o.status===activeFilter);
-  const box=document.getElementById("orders");
-
-  if(!list.length){
-    box.innerHTML='<div class="glass rounded-3xl p-12 text-center text-zinc-500">No orders found.</div>';
-    return;
-  }
-
-  box.innerHTML=list.map(o=>{
-    const status=o.status||"processing";
-    const badge=status==="approved"?"bg-emerald-950 text-emerald-400":status==="rejected"?"bg-red-950 text-red-400":"bg-yellow-950 text-yellow-400";
-    return `
-    <div class="card glass rounded-3xl p-5">
+  const pending=orders.filter(o=>o.status==="processing").length,approved=orders.filter(o=>o.status==="approved").length,rejected=orders.filter(o=>o.status==="rejected").length;
+  const revenue=orders.filter(o=>o.status==="approved").reduce((s,o)=>s+Number(o.amount||0),0);
+  const todayKey=new Date().toLocaleDateString("en-IN");
+  const today=orders.filter(o=>String(o.date||"").includes(todayKey)||String(o.date||"").includes(new Date().toLocaleDateString())).length;
+  document.getElementById("total").textContent=orders.length;document.getElementById("pending").textContent=pending;document.getElementById("approved").textContent=approved;document.getElementById("rejected").textContent=rejected;document.getElementById("revenue").textContent=money(revenue);document.getElementById("today").textContent=today;
+  const list=activeFilter==="all"?orders:orders.filter(o=>o.status===activeFilter),box=document.getElementById("orders");
+  if(!list.length){box.innerHTML='<div class="glass rounded-3xl p-12 text-center text-zinc-500">No orders found.</div>';return}
+  box.innerHTML=list.slice().reverse().map(o=>{
+    const status=o.status||"processing",badge=status==="approved"?"bg-emerald-950 text-emerald-400":status==="rejected"?"bg-red-950 text-red-400":"bg-yellow-950 text-yellow-400";
+    return `<div class="card glass rounded-3xl p-5 reveal">
       <div class="flex flex-col md:flex-row justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-3">
-            <h2 class="font-black text-lg">${o.id||"UNKNOWN ORDER"}</h2>
-            <span class="px-3 py-1 rounded-lg ${badge} text-[10px] font-black uppercase">${status}</span>
-          </div>
-          <p class="text-xs text-zinc-500 mt-1">${o.date||""} ${o.updatedAt?"• Updated "+o.updatedAt:""}</p>
-        </div>
+        <div><div class="flex items-center gap-3"><h2 class="font-black text-lg">${o.id||"UNKNOWN ORDER"}</h2><span class="px-3 py-1 rounded-lg ${badge} text-[10px] font-black uppercase">${status}</span></div><p class="text-xs text-zinc-500 mt-1">${o.date||""} ${o.updatedAt?"• Updated "+o.updatedAt:""}</p></div>
         <div class="text-2xl font-black text-emerald-400">${money(o.amount)}</div>
       </div>
-
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
         <div class="bg-black/30 rounded-xl p-3"><p class="text-[9px] text-zinc-600">EMAIL</p><p class="text-sm break-all">${o.email||"—"}</p></div>
         <div class="bg-black/30 rounded-xl p-3"><p class="text-[9px] text-zinc-600">PHONE</p><p class="text-sm">${o.phone||"—"}</p></div>
         <div class="bg-black/30 rounded-xl p-3"><p class="text-[9px] text-zinc-600">REFERENCE</p><p class="text-sm break-all">${o.reference||"—"}</p></div>
         <div class="bg-black/30 rounded-xl p-3"><p class="text-[9px] text-zinc-600">PRODUCTS</p><p class="text-sm">${(o.items||[]).join(", ")||"—"}</p></div>
       </div>
-
-      ${status==="processing"?`
-      <div class="grid grid-cols-2 gap-3 mt-5">
-        <button onclick="approve('${o.id}')" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-xs">✅ APPROVE</button>
-        <button onclick="reject('${o.id}')" class="py-3 rounded-xl bg-red-600 hover:bg-red-500 font-black text-xs">❌ REJECT</button>
-      </div>`:
-      `<div class="mt-5 rounded-xl p-4 ${status==="approved"?"bg-emerald-950/40 text-emerald-300":"bg-red-950/40 text-red-300"} text-center font-black text-sm">${o.message||status.toUpperCase()}</div>`}
+      ${status==="processing"?`<div class="grid grid-cols-2 gap-3 mt-5"><button onclick="approve('${o.id}')" class="btn py-3 rounded-xl bg-emerald-600 font-black text-xs">✅ APPROVE</button><button onclick="reject('${o.id}')" class="btn py-3 rounded-xl bg-red-600 font-black text-xs">❌ REJECT</button></div>`:`<div class="mt-5 rounded-xl p-4 ${status==="approved"?"bg-emerald-950/40 text-emerald-300":"bg-red-950/40 text-red-300"} text-center font-black text-sm">${o.message||status.toUpperCase()}</div>`}
     </div>`;
-  }).join("");
+  }).join("")
 }
+function updateChart(){
+  const ctx=document.getElementById("salesChart");if(!ctx)return;
+  const days=[],values=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=d.toLocaleDateString("en-IN");days.push(key.slice(0,5));values.push(orders.filter(o=>o.status==="approved"&&String(o.updatedAt||o.date||"").includes(key)).reduce((s,o)=>s+Number(o.amount||0),0))}
+  if(chart)chart.destroy();
+  chart=new Chart(ctx,{type:"line",data:{labels:days,datasets:[{label:"Revenue",data:values,borderColor:"#ef4444",backgroundColor:"rgba(239,68,68,.12)",fill:true,tension:.4}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"#71717a"}},y:{grid:{color:"rgba(255,255,255,.06)"},ticks:{color:"#71717a"}}}}})
+}
+function exportCSV(){
+  const rows=[["Order ID","Status","Amount","Email","Phone","Reference","Date"],...orders.map(o=>[o.id,o.status,o.amount,o.email,o.phone,o.reference,o.date])];
+  const csv=rows.map(r=>r.map(x=>`"${String(x??"").replaceAll('"','""')}"`).join(",")).join("\n"),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="novavault-orders.csv";a.click();
+}
+function clearRejected(){if(!confirm("Delete all rejected orders?"))return;orders=orders.filter(o=>o.status!=="rejected");save();render();updateChart()}
+function showOwnerSettings(){alert("Owner settings placeholder. For production, connect Firebase Authentication and Firestore security rules.")}
+document.querySelectorAll(".filter").forEach(btn=>btn.onclick=()=>{activeFilter=btn.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.replace("bg-red-600","bg-zinc-900"));btn.classList.replace("bg-zinc-900","bg-red-600");render()});
 
-document.querySelectorAll(".filter").forEach(btn=>{
-  btn.onclick=()=>{
-    activeFilter=btn.dataset.filter;
-    document.querySelectorAll(".filter").forEach(x=>x.classList.replace("bg-red-600","bg-zinc-900"));
-    btn.classList.replace("bg-zinc-900","bg-red-600");
-    render();
-  }
-});
-
-loadOrders();
-setInterval(loadOrders,2000);
+if(sessionStorage.getItem("nv_owner_unlocked")==="1"){document.getElementById("ownerLock").classList.add("hidden");document.getElementById("app").classList.remove("hidden");loadOrders()}
+else document.getElementById("ownerPin").focus();
+setInterval(()=>{if(sessionStorage.getItem("nv_owner_unlocked")==="1")loadOrders()},5000);
 </script>
 </body>
 </html>
