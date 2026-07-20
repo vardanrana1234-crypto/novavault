@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NovaVault | Premium Digital Store</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
 <style>
-:root{--red:#ef4444;--orange:#f97316}
+:root{--red:#ef4444;--orange:#f97316;--nv-red:#ef4444;--nv-orange:#f97316;--nv-gold:#facc15;--nv-glow:rgba(239,68,68,.28);}
 *{box-sizing:border-box;scroll-behavior:smooth}
-body{margin:0;min-height:100vh;color:#fff;font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at top,#1c0909 0%,#070202 65%,#000 100%);transition:.3s}
-body.light{color:#18181b;background:#f4f4f5}
-.glass{background:rgba(15,10,10,.68);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px)}
-.light .glass{background:rgba(255,255,255,.82);border-color:rgba(0,0,0,.08)}
+body{margin:0;min-height:100vh;color:#fff;font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at top,#1c0909 0%,#070202 65%,#000 100%);transition:.3s;background-attachment:fixed;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 80%);}
+.glass{background:rgba(15,10,10,.68);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 20px 80px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;}
 .card{background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);transition:.35s;animation:in .55s both}
-.light .card{background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.08)}
 .card:hover{transform:translateY(-8px);border-color:rgba(239,68,68,.55);box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 28px rgba(239,68,68,.12)}
 @keyframes in{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
@@ -22,91 +26,11 @@ body.light{color:#18181b;background:#f4f4f5}
 .modal{opacity:0;pointer-events:none;transition:.3s}.modal.active{opacity:1;pointer-events:auto}.modal>div{transform:scale(.92) translateY(15px);transition:.35s}.modal.active>div{transform:none}
 .drawer{transform:translateX(100%);transition:.4s}.drawer.active{transform:none}
 .toast{animation:in .3s both}
-@media(max-width:768px){body{padding-bottom:70px}.mobile-nav{display:flex!important}}
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<style>
 #qrcode img{margin:auto;border-radius:12px;padding:8px;background:#fff}
-.delivery-box{white-space:pre-wrap;word-break:break-word}
-</style>
-
-
-<style>
-/* ===== NOVAVAULT PREMIUM MOTION SYSTEM ===== */
-:root{
-  --nv-red:#ef4444;
-  --nv-orange:#f97316;
-  --nv-gold:#facc15;
-  --nv-glow:rgba(239,68,68,.28);
-}
-body{
-  background:
-    radial-gradient(circle at 10% 0%, rgba(239,68,68,.10), transparent 28rem),
-    radial-gradient(circle at 90% 10%, rgba(249,115,22,.08), transparent 26rem),
-    #050505;
-  background-attachment:fixed;
-}
-body::before{
-  content:"";
-  position:fixed; inset:0; pointer-events:none; z-index:-1;
-  opacity:.18;
-  background-image:
-    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
-  background-size:48px 48px;
-  mask-image:linear-gradient(to bottom,black,transparent 80%);
-}
-.glass{
-  backdrop-filter:blur(22px) saturate(140%);
-  -webkit-backdrop-filter:blur(22px) saturate(140%);
-  box-shadow:0 20px 80px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
-  transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;
-}
-.glass:hover{
-  box-shadow:0 25px 100px rgba(0,0,0,.42),0 0 40px rgba(239,68,68,.06),inset 0 1px 0 rgba(255,255,255,.06);
-}
-@keyframes nv-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes nv-pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes nv-shimmer{0%{background-position:-700px 0}100%{background-position:700px 0}}
-@keyframes nv-orbit{from{transform:rotate(0deg) translateX(12px) rotate(0deg)}to{transform:rotate(360deg) translateX(12px) rotate(-360deg)}}
-@keyframes nv-glow{0%,100%{box-shadow:0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 30px rgba(239,68,68,.28)}}
-@keyframes nv-slideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-@keyframes nv-scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-@keyframes nv-border{0%,100%{border-color:rgba(239,68,68,.18)}50%{border-color:rgba(249,115,22,.65)}}
-.nv-float{animation:nv-float 5s ease-in-out infinite}
-.nv-pulse{animation:nv-pulse 2.4s ease-in-out infinite}
-.nv-glow{animation:nv-glow 3s ease-in-out infinite}
-.nv-orbit{animation:nv-orbit 7s linear infinite}
-.nv-reveal{animation:nv-slideUp .65s cubic-bezier(.2,.8,.2,1) both}
-.nv-shimmer{
-  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.12) 45%,transparent 65%);
-  background-size:700px 100%;
-  animation:nv-shimmer 3.5s linear infinite;
-}
-.nv-animated-border{animation:nv-border 4s ease-in-out infinite}
-.nv-product-card{
-  transform:translateZ(0);
-  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease;
-}
-.nv-product-card:hover{transform:translateY(-8px) scale(1.012)}
-.nv-product-card img{transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .5s ease}
-.nv-product-card:hover img{transform:scale(1.08);filter:saturate(1.2) contrast(1.05)}
 .nv-btn{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
 .nv-btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 30px rgba(239,68,68,.22)}
 .nv-btn:active{transform:scale(.97)}
-.nv-hero-title{
-  background:linear-gradient(110deg,#fff 20%,#fca5a5 42%,#fb923c 62%,#fff 80%);
-  background-size:240% auto;
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:nv-shimmer 6s linear infinite;
-}
-.nv-scrollbar::-webkit-scrollbar{height:5px;width:5px}
-.nv-scrollbar::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ef4444,#f97316);border-radius:99px}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
-}
 </style>
-
 </head>
 <body class="p-4 md:p-8">
 
@@ -117,8 +41,6 @@ body::before{
   </div>
   <div class="hidden md:flex items-center gap-3">
     <span class="text-xs text-zinc-400">🟢 <span id="online">127</span> users online</span>
-    <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-zinc-900/70">☀️</button>
-    <button onclick="openWishlist()" class="relative w-10 h-10 rounded-xl bg-zinc-900/70">❤️<b id="wish-count" class="hidden absolute -top-1 -right-1 bg-red-600 text-[9px] px-1.5 rounded-full">0</b></button>
     <button onclick="openCart()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-black">🛒 Cart <span id="cart-count">0</span></button>
   </div>
   <button onclick="openCart()" class="md:hidden relative text-xl">🛒<span id="mobile-cart" class="absolute -top-2 -right-2 bg-red-600 text-[9px] px-1.5 rounded-full">0</span></button>
@@ -126,643 +48,352 @@ body::before{
 
 <section class="max-w-7xl mx-auto mb-8">
   <div class="glass rounded-3xl p-7 md:p-10">
-    <span class="inline-block bg-red-950/40 border border-red-900/40 rounded-full px-3 py-1.5 text-[10px] text-red-400 font-black tracking-widest mb-5">⚡ NEW SEASON COLLECTION</span>
-    <h2 class="text-3xl md:text-5xl font-black">Your digital world. <span class="bg-gradient-to-r from-red-500 via-orange-400 to-yellow-400 bg-clip-text text-transparent">Upgraded.</span></h2>
-    <p class="text-sm text-zinc-400 mt-4 max-w-xl">Discover premium digital products, gift cards and gaming essentials with a fast, clean shopping experience.</p>
-    <button onclick="document.getElementById('store').scrollIntoView()" class="mt-6 px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-black">Explore Store →</button>
+    <span class="inline-block bg-red-950/40 border border-red-900/40 rounded-full px-3 py-1.5 text-[10px] text-red-400 font-black tracking-widest mb-5">⚡ SPECIAL OFFER ZONE</span>
+    <h2 class="text-3xl md:text-5xl font-black">Digital Gift Cards & <span class="bg-gradient-to-r from-red-500 via-orange-400 to-yellow-400 bg-clip-text text-transparent">Double Value Rewards</span></h2>
+    <p class="text-sm text-zinc-400 mt-4 max-w-xl">Get 10x Balance Cards or Custom Gift Cards with 2x Redeem Value!</p>
+    <button onclick="document.getElementById('store').scrollIntoView()" class="mt-6 px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-black">Explore Cards →</button>
   </div>
 </section>
 
-<section class="max-w-7xl mx-auto mb-8 grid grid-cols-2 md:grid-cols-4 gap-3">
-  <div class="glass rounded-2xl p-4"><p class="text-[10px] text-zinc-500">PRODUCTS</p><b class="text-2xl">50+</b></div>
-  <div class="glass rounded-2xl p-4"><p class="text-[10px] text-zinc-500">ORDERS</p><b class="text-2xl">24.8K</b></div>
-  <div class="glass rounded-2xl p-4"><p class="text-[10px] text-zinc-500">TRUST SCORE</p><b class="text-2xl text-emerald-400">98.7%</b></div>
-  <div class="glass rounded-2xl p-4"><p class="text-[10px] text-zinc-500">SUPPORT</p><b class="text-2xl">24/7</b></div>
+<!-- Custom Gift Card Generator Section -->
+<section id="custom-generator" class="max-w-7xl mx-auto mb-8">
+  <div class="glass rounded-3xl p-6 md:p-8 border border-red-500/30">
+    <h3 class="text-2xl font-black mb-2">🎁 Instant Gift Card & Redeem Code Generator</h3>
+    <p class="text-xs text-zinc-400 mb-6">Select provider, enter amount (Min ₹100) and get 2x Redeem Value code!</p>
+    
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <button onclick="selectProvider('Amazon Gift Card', '🛒')" class="provider-btn glass p-4 rounded-2xl border-2 border-red-500 text-center font-bold text-sm" data-provider="Amazon Gift Card">🛒 Amazon</button>
+      <button onclick="selectProvider('Flipkart Voucher', '🛍️')" class="provider-btn glass p-4 rounded-2xl border-zinc-800 text-center font-bold text-sm text-zinc-400" data-provider="Flipkart Voucher">🛍️ Flipkart</button>
+      <button onclick="selectProvider('Google Play Code', '🎮')" class="provider-btn glass p-4 rounded-2xl border-zinc-800 text-center font-bold text-sm text-zinc-400" data-provider="Google Play Code">🎮 Google Play</button>
+      <button onclick="selectProvider('Redeem Code', '🔑')" class="provider-btn glass p-4 rounded-2xl border-zinc-800 text-center font-bold text-sm text-zinc-400" data-provider="Redeem Code">🔑 Redeem Code</button>
+    </div>
+
+    <div class="bg-zinc-950/80 rounded-2xl p-5 border border-zinc-800 max-w-xl mx-auto">
+      <label class="block text-xs font-black text-zinc-400 mb-2">ENTER AMOUNT (MIN ₹100):</label>
+      <div class="flex gap-3 mb-4">
+        <input id="custom-amount" type="number" min="100" value="100" oninput="calculateRedeemValue()" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-lg font-black outline-none focus:border-red-500">
+        <button onclick="addCustomCardToCart()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-black">BUY NOW</button>
+      </div>
+      <div class="bg-emerald-950/40 border border-emerald-800/50 p-3 rounded-xl flex justify-between items-center text-xs">
+        <span class="text-zinc-400">You Pay: <b id="pay-val" class="text-white">₹100</b></span>
+        <span class="text-emerald-400 font-black">Redeem Value You Get: <b id="get-val" class="text-yellow-400 text-sm">₹200</b></span>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="store" class="max-w-7xl mx-auto mb-7">
   <div class="glass rounded-3xl p-4 md:p-6">
-    <div class="flex flex-col lg:flex-row gap-4">
-      <input id="search" oninput="applyFilters()" placeholder="🔍 Search products..." class="flex-1 bg-zinc-950/60 border border-zinc-800 rounded-xl py-3 px-4 text-sm outline-none focus:border-red-500">
-      <select id="sort" onchange="applyFilters()" class="bg-zinc-950/60 border border-zinc-800 rounded-xl px-4 py-3 text-xs font-bold">
-        <option value="featured">✨ Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="rating">Highest Rated</option>
-      </select>
-    </div>
-    <div class="flex flex-wrap gap-2 mt-5">
-      <button class="cat active px-4 py-2 rounded-xl text-xs font-black bg-red-600" data-cat="ALL" onclick="setCategory('ALL')">🔥 All</button>
-      <button class="cat px-4 py-2 rounded-xl text-xs font-black bg-zinc-900 text-zinc-400" data-cat="GIFT" onclick="setCategory('GIFT')">🎁 Gift Cards</button>
-      <button class="cat px-4 py-2 rounded-xl text-xs font-black bg-zinc-900 text-zinc-400" data-cat="GAME" onclick="setCategory('GAME')">🎮 Gaming</button>
-      <button class="cat px-4 py-2 rounded-xl text-xs font-black bg-zinc-900 text-zinc-400" data-cat="SOFTWARE" onclick="setCategory('SOFTWARE')">💻 Software</button>
-      <button class="cat px-4 py-2 rounded-xl text-xs font-black bg-zinc-900 text-zinc-400" data-cat="SUBSCRIPTION" onclick="setCategory('SUBSCRIPTION')">⭐ Subscriptions</button>
-      <button class="cat px-4 py-2 rounded-xl text-xs font-black bg-zinc-900 text-zinc-400" data-cat="DIGITAL" onclick="showDigitalProducts()">💳 Digital Cards</button>
-      <button class="cat px-4 py-2 rounded-xl text-xs font-black bg-zinc-900 text-zinc-400" data-cat="GIFT50" onclick="showGiftCards()">🎁 Gift Cards (50)</button>
-      <button class="cat px-4 py-2 rounded-xl text-xs font-black bg-zinc-900 text-zinc-400" data-cat="CARD50" onclick="showPremiumCards()">💳 Premium Cards (50)</button>
-      <span class="ml-auto text-xs text-zinc-500"><span id="result-count">0</span> products</span>
+    <div class="flex justify-between items-center">
+      <h3 class="text-xl font-black">💳 50 Fixed Cards Store</h3>
+      <span class="text-xs text-zinc-500"><span id="result-count">50</span> products</span>
     </div>
   </div>
-</section>
-
-
-<section id="card-store" class="max-w-7xl mx-auto mb-8 hidden">
-  <div class="glass rounded-3xl p-5 mb-5 flex flex-col md:flex-row justify-between gap-4 items-center">
-    <div>
-      <h2 class="text-2xl font-black">💳 Premium Digital Cards</h2>
-      <p class="text-xs text-zinc-500 mt-1">50 safe demo digital voucher cards with different values</p>
-    </div>
-    <button onclick="showStore()" class="nv-btn px-4 py-3 rounded-xl bg-zinc-900 text-xs font-black">← Back to Store</button>
-  </div>
-  <div id="card-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
 </section>
 
 <main id="grid" class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></main>
 
-
-<section class="max-w-7xl mx-auto mb-8">
-  <div class="glass rounded-3xl p-5 border border-orange-500/20">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <p class="text-[10px] text-orange-400 font-black tracking-widest">⚡ LIMITED TIME FLASH SALE</p>
-        <h3 class="text-2xl font-black mt-1">Extra savings on selected digital products</h3>
-        <p class="text-xs text-zinc-500 mt-2">Offer ends in <span id="sale-timer" class="text-yellow-400 font-black">00:00:00</span></p>
-      </div>
-      <button onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})" class="nv-btn px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-black">SHOP SALE →</button>
-    </div>
-  </div>
-</section>
-
-<section class="max-w-7xl mx-auto mb-8">
+<section class="max-w-7xl mx-auto my-8">
   <div class="glass rounded-3xl p-5">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h3 class="font-black">👤 My Account</h3>
-        <p class="text-xs text-zinc-500 mt-1">Save your details for faster checkout and track your orders.</p>
+        <p class="text-xs text-zinc-500 mt-1">Track your orders live and contact support.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button onclick="openProfile()" class="nv-btn px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-black">Profile</button>
-        <button onclick="openOrders()" class="nv-btn px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-black">My Orders</button><button onclick="openWallet()" class="nv-btn px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-black">💰 Wallet</button>
+        <button onclick="openOrders()" class="nv-btn px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-black">📦 My Orders</button>
         <button onclick="openSupport()" class="nv-btn px-4 py-3 rounded-xl bg-emerald-600 text-xs font-black">💬 Support</button>
       </div>
     </div>
   </div>
 </section>
 
-<div id="profile-modal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md z-[70] flex items-center justify-center p-4">
-  <div class="glass rounded-3xl max-w-md w-full p-6">
-    <div class="flex justify-between items-center mb-6"><h2 class="text-xl font-black">👤 My Profile</h2><button onclick="closeProfile()" class="text-2xl text-zinc-500">×</button></div>
-    <input id="profile-name" placeholder="Your name" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm mb-3">
-    <input id="profile-email" type="email" placeholder="Your email" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm mb-3">
-    <input id="profile-phone" type="tel" placeholder="Your phone number" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm">
-    <button onclick="saveProfile()" class="nv-btn w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-sm font-black">SAVE PROFILE</button>
-  </div>
-</div>
-
-
-<div id="wallet-modal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md z-[75] flex items-center justify-center p-4">
- <div class="glass rounded-3xl max-w-md w-full p-6">
-  <div class="flex justify-between items-center mb-6"><h2 class="text-xl font-black">💰 My Wallet</h2><button onclick="closeWallet()" class="text-2xl text-zinc-500">×</button></div>
-  <div class="bg-zinc-900 rounded-2xl p-5 text-center">
-    <p class="text-[10px] text-zinc-500 font-black">CURRENT BALANCE</p>
-    <div id="wallet-balance" class="text-3xl font-black text-emerald-400 mt-2">₹0</div>
-  </div>
-  <p class="text-xs text-zinc-500 mt-4">Wallet balance can be used for future orders and approved refunds.</p>
- </div>
-</div>
-
-<div id="support-modal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md z-[70] flex items-center justify-center p-4">
-  <div class="glass rounded-3xl max-w-md w-full p-6">
-    <div class="flex justify-between items-center mb-6"><h2 class="text-xl font-black">💬 Support</h2><button onclick="closeSupport()" class="text-2xl text-zinc-500">×</button></div>
-    <p class="text-sm text-zinc-400">Need help with an order or payment?</p>
-    <div class="grid gap-3 mt-5">
-      <a href="https://t.me/" target="_blank" class="text-center py-3 rounded-xl bg-sky-600 text-sm font-black">Telegram Support</a>
-      <a href="mailto:support@novavaultx.com" class="text-center py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-sm font-black">Email Support</a>
-    </div>
-  </div>
-</div>
-
-
-<section class="max-w-7xl mx-auto mb-8">
-  <div class="glass rounded-3xl p-5">
-    <div class="flex justify-between items-center mb-5">
-      <div>
-        <h3 class="text-xl font-black">🚀 NovaVault Features</h3>
-        <p class="text-xs text-zinc-500 mt-1">Everything you need for a premium digital store.</p>
-      </div>
-      <span class="text-[10px] text-emerald-400 font-black">● SYSTEM ACTIVE</span>
-    </div>
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🎫</div><b class="text-xs block mt-2">Smart Coupons</b><p class="text-[10px] text-zinc-500 mt-1">Discount codes and offers.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">📦</div><b class="text-xs block mt-2">Order Tracking</b><p class="text-[10px] text-zinc-500 mt-1">Track every order status.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🔑</div><b class="text-xs block mt-2">Auto Delivery</b><p class="text-[10px] text-zinc-500 mt-1">Digital delivery after approval.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">💰</div><b class="text-xs block mt-2">Wallet System</b><p class="text-[10px] text-zinc-500 mt-1">Balance and refunds.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🛡️</div><b class="text-xs block mt-2">Anti-Fraud</b><p class="text-[10px] text-zinc-500 mt-1">Duplicate UTR protection.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🔔</div><b class="text-xs block mt-2">Notifications</b><p class="text-[10px] text-zinc-500 mt-1">Order status updates.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">📊</div><b class="text-xs block mt-2">Analytics</b><p class="text-[10px] text-zinc-500 mt-1">Sales and revenue insights.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">⭐</div><b class="text-xs block mt-2">Reviews</b><p class="text-[10px] text-zinc-500 mt-1">Verified customer feedback.</p></div>
-    </div>
-  </div>
-</section>
-
-
-<section class="max-w-7xl mx-auto mb-8">
-  <div class="glass rounded-3xl p-5">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-      <div>
-        <span class="text-[10px] text-red-400 font-black tracking-widest">⚡ NOVAVAULT PREMIUM ECOSYSTEM</span>
-        <h3 class="text-2xl font-black mt-1">More than a digital store.</h3>
-        <p class="text-xs text-zinc-500 mt-1">Rewards, security, support, analytics and a smarter shopping experience.</p>
-      </div>
-      <span class="px-3 py-2 rounded-xl bg-emerald-950 text-emerald-400 text-[10px] font-black">● ALL SYSTEMS READY</span>
-    </div>
-
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">👀</div><b class="text-xs block mt-2">Recently Viewed</b><p class="text-[10px] text-zinc-500 mt-1">Quickly return to products.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">❤️</div><b class="text-xs block mt-2">Price Drop Alerts</b><p class="text-[10px] text-zinc-500 mt-1">Get notified about wishlist deals.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🔁</div><b class="text-xs block mt-2">One-click Reorder</b><p class="text-[10px] text-zinc-500 mt-1">Buy previous products again.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🎁</div><b class="text-xs block mt-2">Bundle Deals</b><p class="text-[10px] text-zinc-500 mt-1">Save more with product bundles.</p></div>
-
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🏆</div><b class="text-xs block mt-2">VIP Membership</b><p class="text-[10px] text-zinc-500 mt-1">Exclusive deals and priority support.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🔥</div><b class="text-xs block mt-2">Streak Rewards</b><p class="text-[10px] text-zinc-500 mt-1">Rewards for consistent activity.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">💰</div><b class="text-xs block mt-2">Cashback</b><p class="text-[10px] text-zinc-500 mt-1">Earn cashback after approved orders.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🎂</div><b class="text-xs block mt-2">Birthday Rewards</b><p class="text-[10px] text-zinc-500 mt-1">Special rewards on your birthday.</p></div>
-
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🎟️</div><b class="text-xs block mt-2">Early Access</b><p class="text-[10px] text-zinc-500 mt-1">VIP users see new products first.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🧾</div><b class="text-xs block mt-2">Invoice & Receipt</b><p class="text-[10px] text-zinc-500 mt-1">Download order records.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">↩️</div><b class="text-xs block mt-2">Refund Requests</b><p class="text-[10px] text-zinc-500 mt-1">Submit and track refund requests.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">⚖️</div><b class="text-xs block mt-2">Order Disputes</b><p class="text-[10px] text-zinc-500 mt-1">Open a support dispute securely.</p></div>
-
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🔐</div><b class="text-xs block mt-2">2FA Security</b><p class="text-[10px] text-zinc-500 mt-1">Extra protection for admin access.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🧠</div><b class="text-xs block mt-2">AI Store Assistant</b><p class="text-[10px] text-zinc-500 mt-1">Smart product discovery.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🛡️</div><b class="text-xs block mt-2">Fraud Risk Score</b><p class="text-[10px] text-zinc-500 mt-1">Detect suspicious orders.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">📈</div><b class="text-xs block mt-2">Smart Pricing</b><p class="text-[10px] text-zinc-500 mt-1">Data-based pricing insights.</p></div>
-
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">📊</div><b class="text-xs block mt-2">Advanced Analytics</b><p class="text-[10px] text-zinc-500 mt-1">Revenue and customer insights.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">📤</div><b class="text-xs block mt-2">CSV Export</b><p class="text-[10px] text-zinc-500 mt-1">Export order data for reports.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🤖</div><b class="text-xs block mt-2">Telegram Alerts</b><p class="text-[10px] text-zinc-500 mt-1">Admin notifications for new orders.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">📱</div><b class="text-xs block mt-2">PWA App</b><p class="text-[10px] text-zinc-500 mt-1">Install NovaVault like an app.</p></div>
-
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🌐</div><b class="text-xs block mt-2">Multi-language</b><p class="text-[10px] text-zinc-500 mt-1">Hindi and English support.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">💱</div><b class="text-xs block mt-2">Currency Switcher</b><p class="text-[10px] text-zinc-500 mt-1">Display prices in multiple currencies.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🔍</div><b class="text-xs block mt-2">Advanced Filters</b><p class="text-[10px] text-zinc-500 mt-1">Filter by price, rating and stock.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">⚖️</div><b class="text-xs block mt-2">Product Compare</b><p class="text-[10px] text-zinc-500 mt-1">Compare products side by side.</p></div>
-
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">📲</div><b class="text-xs block mt-2">Share Product</b><p class="text-[10px] text-zinc-500 mt-1">Share products with friends.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🎨</div><b class="text-xs block mt-2">Theme System</b><p class="text-[10px] text-zinc-500 mt-1">Dark, light and cyber themes.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">🕒</div><b class="text-xs block mt-2">Best Time Insights</b><p class="text-[10px] text-zinc-500 mt-1">Understand peak buying hours.</p></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><div class="text-2xl">⭐</div><b class="text-xs block mt-2">Verified Reviews</b><p class="text-[10px] text-zinc-500 mt-1">Reviews from verified buyers.</p></div>
-    </div>
-  </div>
-</section>
-
-
-<section class="max-w-7xl mx-auto mb-8">
-  <div class="glass rounded-3xl p-5">
-    <div class="flex justify-between items-center mb-4">
-      <div><h3 class="font-black">📊 Your NovaVault Dashboard</h3><p class="text-xs text-zinc-500 mt-1">Your activity at a glance.</p></div>
-      <button onclick="openProfile()" class="px-3 py-2 rounded-xl bg-zinc-900 text-[10px] font-black">EDIT PROFILE</button>
-    </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="bg-zinc-900 rounded-2xl p-4"><p class="text-[9px] text-zinc-500">ORDERS</p><b id="dash-orders" class="text-2xl">0</b></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><p class="text-[9px] text-zinc-500">WISHLIST</p><b id="dash-wishlist" class="text-2xl">0</b></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><p class="text-[9px] text-zinc-500">WALLET</p><b id="dash-wallet" class="text-2xl text-emerald-400">₹0</b></div>
-      <div class="bg-zinc-900 rounded-2xl p-4"><p class="text-[9px] text-zinc-500">VIP LEVEL</p><b class="text-2xl text-yellow-400">STANDARD</b></div>
-    </div>
-  </div>
-</section>
-
-<section class="max-w-7xl mx-auto mt-10">
-  <div class="glass rounded-3xl p-5">
-    <div class="flex justify-between mb-4"><h3 class="font-black text-sm">⚡ Live Activity</h3><span class="text-[10px] text-emerald-400">● LIVE</span></div>
-    <div id="activity" class="space-y-3"></div>
-  </div>
-</section>
-
+<!-- Modals & Drawers -->
 <div id="cart-overlay" onclick="closeCart()" class="fixed inset-0 bg-black/70 z-50 opacity-0 pointer-events-none transition-opacity"></div>
 <aside id="drawer" class="drawer fixed right-0 top-0 bottom-0 w-full sm:w-[430px] bg-zinc-950 border-l border-zinc-800 z-[60] p-5 overflow-y-auto">
   <div class="flex justify-between items-center mb-6"><div><h2 class="text-xl font-black">Your Cart</h2><p class="text-xs text-zinc-500"><span id="drawer-count">0</span> item(s)</p></div><button onclick="closeCart()" class="text-2xl text-zinc-500">×</button></div>
   <div id="cart-items"></div>
   <div id="empty-cart" class="text-center py-16 text-zinc-500"><div class="text-5xl mb-4">🛒</div><b>Your cart is empty</b></div>
   <div id="summary" class="hidden border-t border-zinc-800 mt-6 pt-5">
-    <div class="flex gap-2 mb-4"><input id="coupon" placeholder="Coupon code" class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-3 text-xs"><button onclick="applyCoupon()" class="px-4 rounded-xl bg-zinc-800 text-xs font-black">Apply</button></div>
-    <p id="coupon-msg" class="text-xs mb-3"></p>
     <div class="flex justify-between text-xs text-zinc-500"><span>Subtotal</span><span id="subtotal">₹0</span></div>
-    <div class="flex justify-between text-xs text-emerald-400 mt-2"><span>Discount</span><span id="discount">-₹0</span></div>
     <div class="flex justify-between text-lg font-black border-t border-zinc-800 pt-3 mt-3"><span>Total</span><span id="total" class="text-yellow-400">₹0</span></div>
     <button onclick="openPayment()" class="w-full mt-5 py-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-sm font-black">Proceed to Payment →</button>
   </div>
 </aside>
 
+<!-- PAYMENT MODAL -->
 <div id="payment-modal" class="modal fixed inset-0 bg-black/85 backdrop-blur-md z-[80] flex items-center justify-center p-4">
- <div class="glass rounded-3xl max-w-md w-full p-6">
+ <div class="glass rounded-3xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
   <div id="pay-form">
    <div class="flex justify-between items-center mb-6"><div><h2 class="text-xl font-black">💳 Payment</h2><p class="text-xs text-zinc-500">Scan QR or pay using UPI</p></div><button onclick="closePayment()" class="text-2xl text-zinc-500">×</button></div>
-   <div class="bg-zinc-900 rounded-2xl p-5 text-center mb-5"><p class="text-[10px] text-zinc-500 font-black">AMOUNT TO PAY</p><div id="pay-total" class="text-3xl font-black text-yellow-400 mt-2">₹0</div></div>
-   <div class="bg-white rounded-2xl p-4 mb-5 text-center">
+   <div class="bg-zinc-900 rounded-2xl p-4 text-center mb-4"><p class="text-[10px] text-zinc-500 font-black">AMOUNT TO PAY</p><div id="pay-total" class="text-3xl font-black text-yellow-400 mt-1">₹0</div></div>
+   <div class="bg-white rounded-2xl p-4 mb-4 text-center">
      <div id="qrcode" class="min-h-[180px] flex items-center justify-center"></div>
      <p class="text-[10px] text-zinc-600 font-black mt-2">SCAN TO PAY WITH ANY UPI APP</p>
    </div>
-   <div class="bg-zinc-900 rounded-2xl p-4 mb-5"><p class="text-[10px] text-zinc-500 font-black mb-2">UPI ID</p><div class="flex justify-between items-center"><code class="text-emerald-400 font-black">vardan7@fam</code><button onclick="copyUPI()" class="px-3 py-2 rounded-lg bg-zinc-800 text-xs font-black">COPY</button></div></div>
-   <input id="customer-email" type="email" placeholder="Enter your email address" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm outline-none focus:border-red-500 mb-3">
-   <input id="customer-phone" type="tel" placeholder="Enter your phone number" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm outline-none focus:border-red-500 mb-3">
-   <input id="reference" placeholder="Enter payment reference / transaction ID" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm outline-none focus:border-red-500">
-   <button onclick="submitPayment()" class="nv-btn w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-sm font-black">I HAVE PAID — SUBMIT</button>
+   <div class="bg-zinc-900 rounded-2xl p-3 mb-4"><p class="text-[10px] text-zinc-500 font-black mb-1">UPI ID</p><div class="flex justify-between items-center"><code class="text-emerald-400 font-black text-sm">vardan7@fam</code><button onclick="copyUPI()" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-xs font-black">COPY</button></div></div>
+   <div class="space-y-3 mb-4">
+     <input id="customer-email" type="email" placeholder="Enter your email address" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm outline-none focus:border-red-500">
+     <input id="customer-phone" type="tel" placeholder="Enter your phone number" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm outline-none focus:border-red-500">
+     <input id="reference" placeholder="Enter payment reference / transaction ID" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm outline-none focus:border-red-500">
+   </div>
+   <button onclick="submitPayment()" class="nv-btn w-full py-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-sm font-black tracking-wide">I HAVE PAID — SUBMIT</button>
   </div>
-  <div id="pay-processing" class="hidden text-center py-10"><div class="w-20 h-20 mx-auto border-4 border-yellow-500 border-t-transparent rounded-full spinner"></div><h2 class="text-xl font-black text-yellow-400 mt-6">YOUR PAYMENT IS PROCESSING</h2><p class="text-xs text-zinc-500 mt-3">Your payment is currently under review.</p></div>
-  <div id="pay-approved" class="hidden text-center py-8"><div class="text-7xl mb-5">✅</div><h2 class="text-2xl md:text-3xl font-black text-emerald-400">PAYMENT APPROVED</h2><p class="text-lg font-black mt-5">ORDER CONFIRMED</p><p class="text-sm text-zinc-400 mt-3">Open My Orders to view your delivery.</p><button onclick="closePayment();openOrders()" class="mt-5 px-5 py-3 rounded-xl bg-emerald-600 text-xs font-black">VIEW ORDER</button></div>
-  <div id="pay-rejected" class="hidden text-center py-10"><div class="text-7xl mb-5">❌</div><h2 class="text-3xl font-black text-red-500">REJECTED</h2><p class="text-sm text-zinc-500 mt-4">Your payment review was not approved.</p><button onclick="resetPayment()" class="mt-6 px-6 py-3 rounded-xl bg-red-600 text-xs font-black">TRY AGAIN</button></div>
+  <div id="pay-processing" class="hidden text-center py-10"><div class="w-20 h-20 mx-auto border-4 border-yellow-500 border-t-transparent rounded-full spinner"></div><h2 class="text-xl font-black text-yellow-400 mt-6">SUBMITTING YOUR ORDER...</h2><p class="text-xs text-zinc-500 mt-3">Connecting to secure database...</p></div>
+  <div id="pay-approved" class="hidden text-center py-8"><div class="text-7xl mb-5">✅</div><h2 class="text-2xl md:text-3xl font-black text-emerald-400">ORDER SUBMITTED</h2><p class="text-lg font-black mt-5">PENDING OWNER APPROVAL</p><p class="text-sm text-zinc-400 mt-3">Open My Orders to check status in real-time.</p><button onclick="closePayment();openOrders()" class="mt-5 px-5 py-3 rounded-xl bg-emerald-600 text-xs font-black">VIEW ORDERS</button></div>
  </div>
- </div>
- <div id="product-modal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md z-[70] flex items-center justify-center p-4">
-<div class="glass rounded-3xl max-w-lg w-full p-6">
-  <div class="flex justify-between"><div><span id="m-badge" class="text-[10px] text-red-400 font-black"></span><h2 id="m-title" class="text-2xl font-black mt-2"></h2></div><button onclick="closeProduct()" class="text-2xl text-zinc-500">×</button></div>
-  <div id="m-icon" class="text-7xl text-center py-8 float"></div><p id="m-desc" class="text-sm text-zinc-400"></p>
-  <div class="flex justify-between items-center mt-7"><span id="m-price" class="text-2xl font-black text-yellow-400"></span><button id="m-add" class="nv-btn px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-black">Add to Cart</button></div>
-</div>
 </div>
 
-<div id="wish-modal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md z-[70] flex items-center justify-center p-4">
-<div class="glass rounded-3xl max-w-2xl w-full p-6"><div class="flex justify-between mb-6"><h2 class="text-xl font-black">❤️ Wishlist</h2><button onclick="closeWishlist()" class="text-2xl text-zinc-500">×</button></div><div id="wish-items" class="grid sm:grid-cols-2 gap-3"></div></div>
-</div>
 <div id="orders-modal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md z-[70] flex items-center justify-center p-4">
-<div class="glass rounded-3xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto"><div class="flex justify-between mb-6"><h2 class="text-xl font-black">📦 Order History</h2><button onclick="closeOrders()" class="text-2xl text-zinc-500">×</button></div><div id="orders"></div></div>
-</div>
-
-<div id="delivery-modal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md z-[75] flex items-center justify-center p-4">
- <div class="glass rounded-3xl max-w-lg w-full p-6">
-  <div class="flex justify-between items-center mb-6"><h2 class="text-xl font-black">📦 Order Delivery</h2><button onclick="closeDelivery()" class="text-2xl text-zinc-500">×</button></div>
-  <div id="delivery-content" class="delivery-box bg-zinc-900 rounded-2xl p-4 text-sm text-zinc-300"></div>
- </div>
+  <div class="glass rounded-3xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between mb-6"><h2 class="text-xl font-black">📦 Live Orders History</h2><button onclick="closeOrders()" class="text-2xl text-zinc-500">×</button></div>
+    <div id="orders"></div>
+  </div>
 </div>
 
 <div id="toast" class="fixed right-4 bottom-5 z-[100] space-y-3"></div>
-<nav class="mobile-nav hidden fixed bottom-0 left-0 right-0 z-40 glass px-5 py-3 justify-around"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠<small class="block text-[9px]">Home</small></button><button onclick="document.getElementById('store').scrollIntoView()">🛍️<small class="block text-[9px]">Store</small></button><button onclick="openWishlist()">❤️<small class="block text-[9px]">Saved</small></button><button onclick="openOrders()">📦<small class="block text-[9px]">Orders</small></button></nav>
 
 <script>
-const products=[
-["Ultimate Gaming Gift Card","GIFT","🎮",499,599,4.9,"Best Seller"],
-["Premium Game Pass","SUBSCRIPTION","⭐",799,999,4.8,"Popular"],
-["Creator Pro Toolkit","SOFTWARE","💻",699,899,4.7,"New"],
-["Mobile Gaming Credits","GAME","📱",299,399,4.6,"Hot"],
-["Streaming Premium Pass","SUBSCRIPTION","🍿",549,699,4.8,"Trending"],
-["Digital Shopping Voucher","GIFT","🎁",999,1199,4.9,"Premium"],
-["Game Expansion Pack","GAME","🕹️",449,599,4.5,"Limited"],
-["Cloud Storage Upgrade","SOFTWARE","☁️",399,499,4.7,"Value"]
-].map((x,i)=>({id:i+1,title:x[0],category:x[1],icon:x[2],price:x[3],oldPrice:x[4],rating:x[5],badge:x[6],description:"Premium legal digital product with convenient digital delivery.",stock:Math.floor(8+Math.random()*42)}));
+// Firebase Credentials Integrated
+const firebaseConfig = {
+  apiKey: "AIzaSyDuMq-UBrjQW5_2HVUSXQvUbYzwDmBU8lI",
+  authDomain: "low-cc.firebaseapp.com",
+  projectId: "low-cc",
+  storageBucket: "low-cc.firebasestorage.app",
+  messagingSenderId: "705165602526",
+  appId: "1:705165602526:web:078b9ec78c3d37e5ea1c4f",
+  measurementId: "G-PS5LMSW7EX"
+};
 
-const digitalProducts=Array.from({length:50},(_,i)=>({id:"digital_"+(i+1),title:["Gaming Gift Card","Mobile Game Credits","Premium Game Pass","Streaming Voucher","Creator Toolkit"][i%5]+" #"+(i+1),category:"DIGITAL",icon:["🎮","🎁","⭐","💻","📱"][i%5],price:199+Math.floor(Math.random()*900),rating:(4.5+Math.random()*.5).toFixed(1),badge:"Digital",description:"Legal digital product with convenient digital delivery."}));
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.firestore();
 
-let cart=[],wishlist=[],orders=JSON.parse(localStorage.getItem("nv_orders")||"[]"),category="ALL",discount=0,currentOrder=null;
-
-const money=n=>"₹"+n.toLocaleString("en-IN");
-function toast(msg){const e=document.createElement("div");e.className="toast glass rounded-2xl px-4 py-3 text-xs font-bold";e.innerText="✓  "+msg;document.getElementById("toast").appendChild(e);setTimeout(()=>e.remove(),3000)}
-function setCategory(c){category=c;document.querySelectorAll(".cat").forEach(b=>{const a=b.dataset.cat===c;b.classList.toggle("bg-red-600",a);b.classList.toggle("text-white",a);b.classList.toggle("bg-zinc-900",!a);b.classList.toggle("text-zinc-400",!a)});applyFilters()}
-function applyFilters(){const q=document.getElementById("search").value.toLowerCase(),s=document.getElementById("sort").value;let list=products.filter(p=>(category==="ALL"||p.category===category)&&(p.title.toLowerCase().includes(q)||p.description.toLowerCase().includes(q)));if(s==="low")list.sort((a,b)=>a.price-b.price);if(s==="high")list.sort((a,b)=>b.price-a.price);if(s==="rating")list.sort((a,b)=>b.rating-a.rating);render(list)}
-function render(list){document.getElementById("result-count").innerText=list.length;document.getElementById("grid").innerHTML=list.map((p,i)=>`<div class="card rounded-3xl p-5" style="animation-delay:${i*50}ms"><div class="flex justify-between"><span class="text-[9px] text-red-400 font-black uppercase">${p.badge}</span><button onclick="toggleWish(${p.id})">${wishlist.includes(p.id)?"❤️":"♡"}</button></div><div onclick="openProduct(${p.id})" class="cursor-pointer"><div class="text-7xl text-center py-7 float">${p.icon}</div><div class="text-yellow-400 text-xs">★ ${p.rating}</div><h3 class="font-black text-lg mt-2">${p.title}</h3><p class="text-xs text-zinc-500 mt-2">${p.description}</p></div><div class="flex justify-between items-end mt-5"><div><span class="text-xl font-black text-yellow-400">${money(p.price)}</span><span class="text-xs text-zinc-600 line-through ml-2">${money(p.oldPrice)}</span></div><button onclick="add(${p.id})" class="nv-btn px-4 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-[10px] font-black">+ ADD</button></div></div>`).join("")}
-
-const giftCards=Array.from({length:50},(_,i)=>({
-  id:"gift_"+(i+1),
-  title:["Gaming Gift Card","Shopping Gift Card","Streaming Gift Card","Music Gift Card","App Store Gift Card"][i%5]+" #"+(i+1),
-  category:"GIFT50",
-  icon:["🎁","🎮","🛍️","🎬","🎵"][i%5],
-  price:[199,299,399,499,599,799,999,1499,1999,2499][i%10],
-  rating:(4.5+Math.random()*.5).toFixed(1),
-  badge:"Gift Card",
-  description:"Legal digital gift card with digital delivery after order confirmation."
-}));
-
-
-const premiumCards=Array.from({length:50},(_,i)=>{
-  const brands=["MASTERCARD","AMEX","VISA","RUPAY"];
-  const colors=["gold","purple","blue","violet"];
-  const values=[199,249,299,349,399,449,499,599,699,799,999,1299,1499,1999,2499];
-  const n=i+1;
-  const brand=brands[i%brands.length];
+const store50Cards = Array.from({length: 50}, (_, i) => {
+  const price = (i + 1) * 100;
+  const balance = (i + 1) * 1000;
   return {
-    id:"premium_"+n,
-    brand,
-    color:colors[i%colors.length],
-    price:values[i%values.length],
-    number:`${String(5301+i).padStart(4,"0")} ${String(7203+i*7).slice(-4)} ${String(9802+i*13).slice(-4)} XXXX`,
-    exp:`${String((i%12)+1).padStart(2,"0")}/${String(26+(i%6))}`,
-    value:values[(i+5)%values.length]*100,
-    label:"DIGITAL VOUCHER"
+    id: "card50_" + (i + 1),
+    title: `Premium Card #${i + 1}`,
+    price: price,
+    balance: balance,
+    icon: "💳",
+    rating: (4.6 + Math.random() * 0.3).toFixed(1),
+    description: `Pay ₹${price} & Get ₹${balance} Store Balance Card.`
   };
 });
 
-function showPremiumCards(){
-  document.getElementById("store").classList.add("hidden");
-  document.getElementById("grid").classList.add("hidden");
-  document.getElementById("card-store").classList.remove("hidden");
-  document.getElementById("card-grid").innerHTML=premiumCards.map((p,i)=>`
-    <div class="card rounded-2xl p-5" style="animation-delay:${i*25}ms">
+let selectedProvider = "Amazon Gift Card";
+let selectedIcon = "🛒";
+let cart = [];
+
+const money = n => "₹" + Number(n||0).toLocaleString("en-IN");
+function toast(msg){const e=document.createElement("div");e.className="toast glass rounded-2xl px-4 py-3 text-xs font-bold";e.innerText="✓  "+msg;document.getElementById("toast").appendChild(e);setTimeout(()=>e.remove(),3000)}
+
+function render50Cards(){
+  document.getElementById("grid").innerHTML = store50Cards.map((p) => `
+    <div class="card rounded-2xl p-5">
       <div class="flex justify-between items-center">
-        <span class="px-3 py-1.5 rounded-lg text-[10px] font-black ${p.color==="gold"?"bg-yellow-950 text-yellow-400":p.color==="purple"?"bg-purple-950 text-purple-400":p.color==="blue"?"bg-blue-950 text-blue-400":"bg-violet-950 text-violet-400"}">${p.brand}</span>
-        <span class="px-3 py-1.5 rounded-lg bg-zinc-900 text-[10px] font-black">${money(p.price)}</span>
+        <span class="px-3 py-1.5 rounded-lg bg-red-950 text-red-400 text-[10px] font-black">10X BALANCE</span>
+        <span class="text-xs text-yellow-400 font-bold">★ ${p.rating}</span>
       </div>
-      <div class="mt-5 text-lg tracking-[.22em] font-black text-zinc-300">${p.number}</div>
-      <div class="border-t border-zinc-800 mt-5 pt-4 grid grid-cols-3 gap-2 text-[9px]">
-        <div><span class="text-zinc-600 block">EXP</span><b>${p.exp}</b></div>
-        <div><span class="text-zinc-600 block">VALUE</span><b class="text-emerald-400">${money(p.value)}</b></div>
-        <div><span class="text-zinc-600 block">TYPE</span><b>${p.label}</b></div>
-      </div>
-      <button onclick="addPremiumCard('${p.id}')" class="w-full mt-5 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-black hover:border-red-500 transition">👜 Add To Cart</button>
-    </div>`).join("");
-  document.getElementById("card-grid").scrollIntoView({behavior:"smooth"});
-}
-
-function addPremiumCard(id){
-  const p=premiumCards.find(x=>x.id===id);
-  addItem({...p,title:`${p.brand} Digital Voucher #${id.split("_")[1]}`,icon:"💳",description:"Safe digital voucher product."});
-  toast("Digital voucher added to cart");
-}
-
-function showStore(){
-  document.getElementById("card-store").classList.add("hidden");
-  document.getElementById("store").classList.remove("hidden");
-  document.getElementById("grid").classList.remove("hidden");
-  setCategory("ALL");
-}
-
-function showGiftCards(){
-  document.getElementById("grid").innerHTML=giftCards.map((p,i)=>`
-    <div class="card rounded-2xl p-4" style="animation-delay:${i*25}ms">
       <div class="text-5xl text-center py-5">${p.icon}</div>
-      <div class="flex justify-between items-center">
-        <span class="text-[9px] text-red-400 font-black">GIFT CARD</span>
-        <span class="text-[10px] text-yellow-400 font-black">★ ${p.rating}</span>
+      <h3 class="font-black text-md text-white">${p.title}</h3>
+      <p class="text-xs text-zinc-400 mt-1">${p.description}</p>
+      <div class="border-t border-zinc-800 mt-4 pt-3 flex justify-between items-center">
+        <div>
+          <span class="text-[10px] text-zinc-500 block">PRICE</span>
+          <b class="text-lg text-yellow-400">${money(p.price)}</b>
+        </div>
+        <div>
+          <span class="text-[10px] text-zinc-500 block">BALANCE</span>
+          <b class="text-md text-emerald-400">${money(p.balance)}</b>
+        </div>
       </div>
-      <h3 class="font-black text-sm mt-3">${p.title}</h3>
-      <p class="text-[10px] text-zinc-500 mt-2">${p.description}</p>
-      <div class="flex justify-between items-center mt-4">
-        <b class="text-lg text-yellow-400">${money(p.price)}</b>
-        <button onclick="addGift('${p.id}')" class="px-3 py-2 rounded-lg bg-gradient-to-r from-red-600 to-orange-500 text-[10px] font-black">ADD</button>
-      </div>
-    </div>`).join("");
-  document.getElementById("result-count").innerText=50;
-  document.getElementById("store").scrollIntoView({behavior:"smooth"});
+      <button onclick="addFixedCard('${p.id}')" class="w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-black">+ ADD TO CART</button>
+    </div>
+  `).join("");
 }
 
-function addGift(id){
-  const p=giftCards.find(x=>x.id===id);
+function selectProvider(name, icon){
+  selectedProvider = name;
+  selectedIcon = icon;
+  document.querySelectorAll(".provider-btn").forEach(btn => {
+    const active = btn.dataset.provider === name;
+    btn.classList.toggle("border-red-500", active);
+    btn.classList.toggle("text-white", active);
+    btn.classList.toggle("border-zinc-800", !active);
+    btn.classList.toggle("text-zinc-400", !active);
+  });
+}
+
+function calculateRedeemValue(){
+  const input = document.getElementById("custom-amount");
+  let val = parseInt(input.value) || 0;
+  if(val < 100) val = 100;
+  document.getElementById("pay-val").innerText = money(val);
+  document.getElementById("get-val").innerText = money(val * 2);
+}
+
+function addCustomCardToCart(){
+  const input = document.getElementById("custom-amount");
+  let val = parseInt(input.value) || 100;
+  if(val < 100){ toast("Minimum amount is ₹100"); return; }
+  const customItem = {
+    id: "custom_" + Date.now(),
+    title: `${selectedProvider} (₹${val*2} Value)`,
+    icon: selectedIcon,
+    price: val,
+    description: `Pay ₹${val} to get ₹${val * 2} Redeem Code / Voucher.`
+  };
+  addItem(customItem);
+  toast(`${selectedProvider} added to cart!`);
+}
+
+function addFixedCard(id){
+  const p = store50Cards.find(x => x.id === id);
   addItem(p);
-  toast(p.title+" added to cart");
+  toast(`${p.title} added to cart!`);
 }
 
-function showDigitalProducts(){document.getElementById("grid").innerHTML=digitalProducts.map((p,i)=>`<div class="card rounded-2xl p-4" style="animation-delay:${i*25}ms"><div class="text-5xl text-center py-5">${p.icon}</div><span class="text-[9px] text-red-400 font-black">DIGITAL PRODUCT</span><h3 class="font-black text-sm mt-3">${p.title}</h3><p class="text-[10px] text-zinc-500 mt-2">${p.description}</p><div class="flex justify-between items-center mt-4"><b class="text-lg text-yellow-400">${money(p.price)}</b><button onclick="addDigital('${p.id}')" class="px-3 py-2 rounded-lg bg-gradient-to-r from-red-600 to-orange-500 text-[10px] font-black">ADD</button></div></div>`).join("");document.getElementById("result-count").innerText=50;document.getElementById("store").scrollIntoView({behavior:"smooth"})}
-function add(id){const p=products.find(x=>x.id===id);addItem(p);toast(p.title+" added to cart")}
-function addDigital(id){const p=digitalProducts.find(x=>x.id===id);addItem(p);toast(p.title+" added to cart")}
-function addItem(p){const x=cart.find(i=>i.id===p.id);x?x.qty++:cart.push({...p,qty:1});updateCart()}
-function updateCart(){const n=cart.reduce((a,b)=>a+b.qty,0);["cart-count","mobile-cart","drawer-count"].forEach(id=>document.getElementById(id).innerText=n);const box=document.getElementById("cart-items");document.getElementById("empty-cart").classList.toggle("hidden",!!cart.length);document.getElementById("summary").classList.toggle("hidden",!cart.length);box.innerHTML=cart.map(i=>`<div class="bg-zinc-900 rounded-2xl p-3 mb-3 flex gap-3"><div class="text-3xl">${i.icon}</div><div class="flex-1"><b class="text-xs">${i.title}</b><p class="text-yellow-400 text-xs">${money(i.price)}</p><div class="flex gap-3 mt-2"><button onclick="qty('${i.id}',-1)" class="w-7 h-7 bg-zinc-800 rounded">−</button><span>${i.qty}</span><button onclick="qty('${i.id}',1)" class="w-7 h-7 bg-zinc-800 rounded">+</button><button onclick="removeItem('${i.id}')" class="ml-auto text-red-400 text-xs">Remove</button></div></div></div>`).join("");const sub=cart.reduce((a,b)=>a+b.price*b.qty,0),dis=Math.round(sub*discount/100);document.getElementById("subtotal").innerText=money(sub);document.getElementById("discount").innerText="-"+money(dis);document.getElementById("total").innerText=money(sub-dis)}
-function qty(id,n){const x=cart.find(i=>i.id==id);if(!x)return;x.qty+=n;if(x.qty<=0)removeItem(id);else updateCart()}
-function removeItem(id){cart=cart.filter(i=>i.id!=id);updateCart()}
+function addItem(p){
+  const x = cart.find(i => i.id === p.id);
+  x ? x.qty++ : cart.push({...p, qty: 1});
+  updateCart();
+}
+
+function updateCart(){
+  const n = cart.reduce((a, b) => a + b.qty, 0);
+  ["cart-count", "mobile-cart", "drawer-count"].forEach(id => document.getElementById(id).innerText = n);
+  const box = document.getElementById("cart-items");
+  document.getElementById("empty-cart").classList.toggle("hidden", !!cart.length);
+  document.getElementById("summary").classList.toggle("hidden", !cart.length);
+  box.innerHTML = cart.map(i => `
+    <div class="bg-zinc-900 rounded-2xl p-3 mb-3 flex gap-3 items-center">
+      <div class="text-3xl">${i.icon}</div>
+      <div class="flex-1">
+        <b class="text-xs text-white block">${i.title}</b>
+        <p class="text-yellow-400 text-xs">${money(i.price)}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="qty('${i.id}',-1)" class="w-6 h-6 bg-zinc-800 rounded text-xs font-bold">−</button>
+        <span class="text-xs font-bold">${i.qty}</span>
+        <button onclick="qty('${i.id}',1)" class="w-6 h-6 bg-zinc-800 rounded text-xs font-bold">+</button>
+      </div>
+    </div>
+  `).join("");
+  const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  document.getElementById("subtotal").innerText = money(total);
+  document.getElementById("total").innerText = money(total);
+}
+
+function qty(id, n){
+  const x = cart.find(i => i.id == id);
+  if(!x) return;
+  x.qty += n;
+  if(x.qty <= 0) cart = cart.filter(i => i.id != id);
+  updateCart();
+}
+
 function openCart(){document.getElementById("drawer").classList.add("active");document.getElementById("cart-overlay").classList.remove("opacity-0","pointer-events-none")}
 function closeCart(){document.getElementById("drawer").classList.remove("active");document.getElementById("cart-overlay").classList.add("opacity-0","pointer-events-none")}
-function applyCoupon(){const c=document.getElementById("coupon").value.toUpperCase();discount=c==="NOVA10"?10:c==="VIP20"?20:0;document.getElementById("coupon-msg").innerText=discount?discount+"% discount applied":"Invalid coupon";document.getElementById("coupon-msg").className=discount?"text-xs mb-3 text-emerald-400":"text-xs mb-3 text-red-400";updateCart()}
-function openProduct(id){const p=products.find(x=>x.id===id);document.getElementById("m-badge").innerText=p.badge;document.getElementById("m-title").innerText=p.title;document.getElementById("m-icon").innerText=p.icon;document.getElementById("m-desc").innerText=p.description;document.getElementById("m-price").innerText=money(p.price);document.getElementById("m-add").onclick=()=>{add(p.id);closeProduct()};document.getElementById("product-modal").classList.add("active")}
-function closeProduct(){document.getElementById("product-modal").classList.remove("active")}
-function toggleWish(id){wishlist.includes(id)?wishlist=wishlist.filter(x=>x!==id):wishlist.push(id);document.getElementById("wish-count").innerText=wishlist.length;document.getElementById("wish-count").classList.toggle("hidden",!wishlist.length);updateDashboard();applyFilters()}
-function openWishlist(){document.getElementById("wish-items").innerHTML=products.filter(p=>wishlist.includes(p.id)).map(p=>`<div class="bg-zinc-900 rounded-2xl p-4 flex items-center gap-3"><span class="text-4xl">${p.icon}</span><div class="flex-1"><b class="text-xs">${p.title}</b><p class="text-yellow-400">${money(p.price)}</p></div><button onclick="add(${p.id})" class="bg-red-600 px-3 py-2 rounded text-[10px]">ADD</button></div>`).join("")||`<p class="text-center text-zinc-500 col-span-full py-10">Your wishlist is empty.</p>`;document.getElementById("wish-modal").classList.add("active")}
-function closeWishlist(){document.getElementById("wish-modal").classList.remove("active")}
+
 function openPayment(){
- if(!cart.length)return toast("Your cart is empty");
- const sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
- currentOrder={id:"NV-"+Math.floor(100000+Math.random()*900000),amount:sub-Math.round(sub*discount/100)};
- document.getElementById("pay-total").innerText=money(currentOrder.amount);
- resetPayment();
- const p=getProfile();
- if(p.email)document.getElementById("customer-email").value=p.email;
- if(p.phone)document.getElementById("customer-phone").value=p.phone;
- const qr=document.getElementById("qrcode");qr.innerHTML="";
- new QRCode(qr,{text:`upi://pay?pa=vardan7@fam&pn=NovaVault&am=${currentOrder.amount}&cu=INR`,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
- closeCart();document.getElementById("payment-modal").classList.add("active");
+  if(!cart.length) return toast("Cart is empty");
+  const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  document.getElementById("pay-total").innerText = money(total);
+  const qr = document.getElementById("qrcode"); qr.innerHTML = "";
+  new QRCode(qr, {text: `upi://pay?pa=vardan7@fam&pn=NovaVault&am=${total}&cu=INR`, width: 180, height: 180});
+  closeCart();
+  
+  document.getElementById("pay-form").classList.remove("hidden");
+  document.getElementById("pay-processing").classList.add("hidden");
+  document.getElementById("pay-approved").classList.add("hidden");
+  document.getElementById("payment-modal").classList.add("active");
 }
+
 function closePayment(){document.getElementById("payment-modal").classList.remove("active")}
 function copyUPI(){navigator.clipboard.writeText("vardan7@fam");toast("UPI ID copied")}
-async function submitPayment(){
-  const reference=document.getElementById("reference").value.trim();
-  const email=document.getElementById("customer-email").value.trim();
-  const phone=document.getElementById("customer-phone").value.trim();
 
-  if(!email)return toast("Enter your email address");
-  if(!phone)return toast("Enter your phone number");
-  if(!reference)return toast("Enter payment reference");
-
-  const items=cart.map(x=>x.title);
-  const orderId="NV-"+Math.floor(100000+Math.random()*900000);
+function submitPayment(){
+  const ref = document.getElementById("reference").value.trim();
+  const email = document.getElementById("customer-email").value.trim();
+  const phone = document.getElementById("customer-phone").value.trim();
+  
+  if(!ref) return toast("Enter transaction ID / Reference");
+  if(!email) return toast("Enter your email");
 
   document.getElementById("pay-form").classList.add("hidden");
   document.getElementById("pay-processing").classList.remove("hidden");
 
-  const order={
-    id:orderId,
-    amount:currentOrder.amount,
-    status:"processing",
-    email,
-    phone,
-    reference,
-    date:new Date().toLocaleString("en-IN"),
-    items,
-    delivery:"Delivery will be added after admin approval."
+  const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  const items = cart.map(i => `${i.title} (x${i.qty})`);
+  const orderData = {
+    id: "NV-" + Math.floor(100000 + Math.random() * 900000),
+    amount: total,
+    email: email,
+    phone: phone,
+    reference: ref,
+    items: items,
+    status: "processing",
+    date: new Date().toLocaleString("en-IN"),
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
-  orders.unshift(order);
-  localStorage.setItem("nv_orders",JSON.stringify(orders));
-  currentOrder.id=orderId;
-
-  toast("Payment submitted for review");
-
-  // HTML-only mode: wait for the separate admin panel to approve/reject.
-  // The admin panel updates localStorage, and this page checks the status.
-  pollLocalOrderStatus(orderId);
+  db.collection("orders").add(orderData).then(() => {
+    document.getElementById("pay-processing").classList.add("hidden");
+    document.getElementById("pay-approved").classList.remove("hidden");
+    cart = [];
+    updateCart();
+  }).catch((err) => {
+    toast("Error submitting order: " + err.message);
+    document.getElementById("pay-processing").classList.add("hidden");
+    document.getElementById("pay-form").classList.remove("hidden");
+  });
 }
 
-function pollLocalOrderStatus(orderId){
-  const timer=setInterval(()=>{
-    try{
-      const saved=JSON.parse(localStorage.getItem("nv_orders")||"[]");
-      const order=saved.find(x=>x.id===orderId);
-
-      if(order && order.status==="approved"){
-        clearInterval(timer);
-        orders=saved;
-        approvePayment();
-      }
-
-      if(order && order.status==="rejected"){
-        clearInterval(timer);
-        orders=saved;
-        rejectPayment();
-      }
-    }catch(error){
-      console.error("Local order status check failed",error);
+function listenLiveUserOrders(){
+  db.collection("orders").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+    const list = snapshot.docs.map(doc => doc.data());
+    const box = document.getElementById("orders");
+    if(!list.length){
+      box.innerHTML = '<div class="text-center text-zinc-500 py-10">No orders found.</div>';
+      return;
     }
-  },2000);
+    box.innerHTML = list.map(o => {
+      const status = o.status || "processing";
+      const badge = status === "approved" ? "bg-emerald-950 text-emerald-400" : status === "rejected" ? "bg-red-950 text-red-400" : "bg-yellow-950 text-yellow-400";
+      return `<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 mb-3">
+        <div class="flex justify-between items-center mb-2">
+          <b>${o.id}</b>
+          <span class="px-2.5 py-1 rounded-lg ${badge} text-[10px] font-black uppercase">${status}</span>
+        </div>
+        <p class="text-xs text-zinc-400 mb-1">Products: ${(o.items||[]).join(", ")}</p>
+        <p class="text-xs text-zinc-500">Date: ${o.date}</p>
+        <div class="flex justify-between items-center mt-3 pt-2 border-t border-zinc-800 text-xs">
+          <span class="text-zinc-400">Paid: <b class="text-yellow-400">${money(o.amount)}</b></span>
+          <span class="text-emerald-400 font-black">${o.message || (status === 'processing' ? 'Awaiting Owner Approval' : status.toUpperCase())}</span>
+        </div>
+      </div>`;
+    }).join("");
+  });
 }
 
-async function pollOrderStatus(orderId){
-  const timer=setInterval(async()=>{
-    try{
-      const response=await fetch("/api/orders/"+encodeURIComponent(orderId));
-      const data=await response.json();
-
-      if(data.status==="approved"){
-        clearInterval(timer);
-        approvePayment();
-      }
-
-      if(data.status==="rejected"){
-        clearInterval(timer);
-        rejectPayment();
-      }
-    }catch(error){
-      console.error("Status check failed",error);
-    }
-  },3000);
-}
-function resetPayment(){
-  ["pay-form","pay-processing","pay-approved","pay-rejected"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-  document.getElementById("pay-form").classList.remove("hidden");
-  document.getElementById("customer-email").value="";
-  document.getElementById("customer-phone").value="";
-  document.getElementById("reference").value="";
-}
-function approvePayment(){
-  document.getElementById("pay-processing").classList.add("hidden");
-  document.getElementById("pay-approved").classList.remove("hidden");
-  if(currentOrder?.id){const o=orders.find(x=>x.id===currentOrder.id);if(o){o.status="approved";localStorage.setItem("nv_orders",JSON.stringify(orders));}}
-  cart=[];discount=0;updateCart();
-}
-function rejectPayment(){
-  document.getElementById("pay-processing").classList.add("hidden");
-  document.getElementById("pay-rejected").classList.remove("hidden");
-  if(currentOrder?.id){const o=orders.find(x=>x.id===currentOrder.id);if(o){o.status="rejected";localStorage.setItem("nv_orders",JSON.stringify(orders));}}
-}
 function openOrders(){
- document.getElementById("orders").innerHTML=orders.map(o=>`<div class="bg-zinc-900 rounded-2xl p-4 mb-3">
- <div class="flex justify-between gap-3"><b>${o.id}</b><span class="${o.status==="approved"?"text-emerald-400":o.status==="rejected"?"text-red-400":"text-yellow-400"}">${o.status}</span></div>
- <p class="text-xs text-zinc-500 mt-2">${o.date} • ${money(o.amount)}</p>
- <p class="text-xs text-zinc-500 mt-2">${(o.items||[]).join(" • ")}</p>
- <div class="grid grid-cols-4 gap-1 mt-4 text-[8px] text-center">
-   <span class="${o.status==="processing"||o.status==="approved"?"text-emerald-400":"text-zinc-600"}">●<br>SUBMITTED</span>
-   <span class="${o.status==="processing"||o.status==="approved"?"text-emerald-400":"text-zinc-600"}">●<br>REVIEW</span>
-   <span class="${o.status==="approved"?"text-emerald-400":"text-zinc-600"}">●<br>APPROVED</span>
-   <span class="${o.status==="approved"?"text-emerald-400":"text-zinc-600"}">●<br>DELIVERED</span>
- </div>
- ${o.status==="approved"?`<button onclick='showDelivery(${JSON.stringify(o)})' class="mt-3 px-4 py-2 rounded-xl bg-emerald-600 text-[10px] font-black">📦 VIEW DELIVERY</button>`:""}
- </div>`).join("")||`<p class="text-center text-zinc-500 py-10">No orders yet.</p>`;
- document.getElementById("orders-modal").classList.add("active");
+  document.getElementById("orders-modal").classList.add("active");
+  listenLiveUserOrders();
 }
-function closeAdminPanel(){document.getElementById("admin-modal").classList.remove("active")}
-function renderAdminOrders(){
-  const pending=orders.filter(o=>o.status==="processing").length;
-  const approved=orders.filter(o=>o.status==="approved").length;
-  const rejected=orders.filter(o=>o.status==="rejected").length;
-  document.getElementById("admin-pending").innerText=pending;
-  document.getElementById("admin-approved").innerText=approved;
-  document.getElementById("admin-rejected").innerText=rejected;
-  document.getElementById("admin-orders").innerHTML=orders.map(o=>`
-    <div class="bg-zinc-900 rounded-2xl p-4 mb-3">
-      <div class="flex justify-between gap-3">
-        <div><b class="text-sm">${o.id}</b><p class="text-[10px] text-zinc-500 mt-1">${o.date||""}</p></div>
-        <span class="${o.status==="approved"?"text-emerald-400":o.status==="rejected"?"text-red-400":"text-yellow-400"} text-xs font-black uppercase">${o.status}</span>
-      </div>
-      <div class="grid grid-cols-2 gap-2 text-xs mt-3 text-zinc-400">
-        <span>Amount: <b class="text-white">${money(o.amount)}</b></span>
-        <span>Email: <b class="text-white">${o.email||"—"}</b></span>
-        <span>Phone: <b class="text-white">${o.phone||"—"}</b></span>
-        <span>Items: <b class="text-white">${(o.items||[]).length}</b></span>
-      </div>
-      ${o.status==="processing"?`
-      <div class="flex gap-2 mt-4">
-        <button onclick="adminApprove('${o.id}')" class="flex-1 py-3 rounded-xl bg-emerald-600 text-[10px] font-black">✅ APPROVE</button>
-        <button onclick="adminReject('${o.id}')" class="flex-1 py-3 rounded-xl bg-red-600 text-[10px] font-black">❌ REJECT</button>
-      </div>`:""}
-    </div>`).join("")||`<p class="text-center text-zinc-500 py-10">No orders yet.</p>`;
-}
-function adminApprove(id){
-  const o=orders.find(x=>x.id===id);
-  if(!o)return;
-  o.status="approved";
-  localStorage.setItem("nv_orders",JSON.stringify(orders));
-  toast("YOUR ORDER DELIVERED IN YOUR MAIL");
-}
-function adminReject(id){
-  const o=orders.find(x=>x.id===id);
-  if(!o)return;
-  o.status="rejected";
-  localStorage.setItem("nv_orders",JSON.stringify(orders));
-  toast("REJECTED");
+function closeOrders(){document.getElementById("orders-modal").classList.remove("active")}
+
+function openSupport(){
+  window.open("https://t.me/Ranatrust", "_blank");
 }
 
-
-function getProfile(){return JSON.parse(localStorage.getItem("nv_profile")||"{}")}
-function openProfile(){const p=getProfile();document.getElementById("profile-name").value=p.name||"";document.getElementById("profile-email").value=p.email||"";document.getElementById("profile-phone").value=p.phone||"";document.getElementById("profile-modal").classList.add("active")}
-function closeProfile(){document.getElementById("profile-modal").classList.remove("active")}
-function saveProfile(){const p={name:document.getElementById("profile-name").value.trim(),email:document.getElementById("profile-email").value.trim(),phone:document.getElementById("profile-phone").value.trim()};localStorage.setItem("nv_profile",JSON.stringify(p));toast("Profile saved");closeProfile()}
-function openSupport(){document.getElementById("support-modal").classList.add("active")}
-function closeSupport(){document.getElementById("support-modal").classList.remove("active")}
-function closeDelivery(){document.getElementById("delivery-modal").classList.remove("active")}
-function showDelivery(o){
-  document.getElementById("delivery-content").innerText=o.delivery||"Your digital product will appear here after admin approval.";
-  document.getElementById("delivery-modal").classList.add("active");
+function init(){
+  render50Cards();
+  calculateRedeemValue();
 }
-function startSaleTimer(){
-  let end=Number(localStorage.getItem("nv_sale_end")||0);
-  if(!end || end<Date.now()){end=Date.now()+24*60*60*1000;localStorage.setItem("nv_sale_end",end)}
-  setInterval(()=>{const left=Math.max(0,end-Date.now()),s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;const e=document.getElementById("sale-timer");if(e)e.innerText=[h,m,sec].map(x=>String(x).padStart(2,"0")).join(":")},1000)
-}
-
-
-function getWalletBalance(){return Number(localStorage.getItem("nv_wallet_balance")||0)}
-function openWallet(){document.getElementById("wallet-balance").innerText=money(getWalletBalance());document.getElementById("wallet-modal").classList.add("active")}
-function closeWallet(){document.getElementById("wallet-modal").classList.remove("active")}
-
-
-function updateDashboard(){
-  const a=document.getElementById("dash-orders"),b=document.getElementById("dash-wishlist"),c=document.getElementById("dash-wallet");
-  if(a)a.innerText=orders.length;
-  if(b)b.innerText=wishlist.length;
-  if(c)c.innerText=money(getWalletBalance());
-}
-
-
-/* ===== NOVAVAULT PREMIUM INTERACTIONS ===== */
-function initPremiumMotion(){
-  const revealTargets=document.querySelectorAll(".glass, section, .modal>div");
-  const io=new IntersectionObserver((entries)=>{
-    entries.forEach((entry)=>{
-      if(entry.isIntersecting){
-        entry.target.classList.add("nv-reveal");
-        io.unobserve(entry.target);
-      }
-    });
-  },{threshold:.08});
-  revealTargets.forEach((el,i)=>{
-    el.style.animationDelay=Math.min(i*35,420)+"ms";
-    io.observe(el);
-  });
-
-  document.querySelectorAll(".glass").forEach(card=>{
-    card.addEventListener("pointermove",(e)=>{
-      const r=card.getBoundingClientRect();
-      const x=(e.clientX-r.left)/r.width-.5;
-      const y=(e.clientY-r.top)/r.height-.5;
-      card.style.transform=`perspective(900px) rotateX(${y*-2.2}deg) rotateY(${x*2.2}deg) translateY(-2px)`;
-    });
-    card.addEventListener("pointerleave",()=>{card.style.transform=""});
-  });
-
-  const glow=document.createElement("div");
-  glow.style.cssText="position:fixed;pointer-events:none;z-index:9999;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,.10),transparent 65%);transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:0;transition:opacity .25s ease";
-  document.body.appendChild(glow);
-  window.addEventListener("pointermove",(e)=>{
-    glow.style.left=e.clientX+"px";glow.style.top=e.clientY+"px";glow.style.opacity=".8";
-  });
-  window.addEventListener("pointerleave",()=>glow.style.opacity="0");
-
-  document.querySelectorAll("img").forEach(img=>img.loading="lazy");
-}
-
-function init(){if(localStorage.getItem("nv_theme")==="light")document.body.classList.add("light");setCategory("ALL");updateCart();updateDashboard();activity();setInterval(activity,10000);setInterval(()=>document.getElementById("online").innerText=120+Math.floor(Math.random()*20),5000);startSaleTimer();initPremiumMotion()}
 init();
 </script>
 </body>
